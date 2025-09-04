@@ -1,0 +1,59 @@
+# main script functions/variables you have access to are as listed:
+#   functions:
+#       error(OriginName, ErrorMessage) - throw a custom error.
+#       Init() - mmapi function to initialize mouse movement method, like a driver. THIS IS A VARIABLE IF MMAPI HASENT BEEN EXECUTED YET, use type(Init) = function or isinstance(Init, function) to see if mmapi has been loaded yet.
+#       Unload() - mmapi function to unload mouse movement method, like a driver. THIS IS A VARIABLE IF MMAPI HASENT BEEN EXECUTED YET, use type(Unload) = function or isinstance(Unload, function) to see if mmapi has been loaded yet.
+#       Instruct(x, y, b) - mmapi function to call a movement instruction. THIS IS A VARIABLE IF MMAPI HASENT BEEN EXECUTED YET, use type(Instruct) = function or isinstance(Instruct, function) to see if mmapi has been loaded yet.
+#       ShowConsole() - Show the console
+#       HideConsole() - Hide the console
+#
+#   variables:
+#       ErrorThrown - returns a bool if an error was thrown or not, good to stop loops when error is thrown like so: while not ErrorThrown
+#       config - variable that should contain the users config as a python dict
+#       mmapi - variable that should contain the mouse movement api script as a python str
+#       function - variable that points to the function type for use in type(Instance) = function or isinstance(Instance, function)
+
+
+# this file is needed to import your config and mouse movement
+#
+# feel free to change whatever but this script must have:
+#   a "config" variable that is a python dict/table with the following key-value pairs: 
+#       Key: int
+#       Sens: float
+#       Fov: int
+#       Smoothing: float
+#       StrokeDelay: int
+#       XOffset: int
+#       YOffset: int
+#
+#   a "mmapi" variable that is a python script in text form and has 3 callable functions:
+#       Init()
+#       Unload()
+#       Instruct(x, y, b)
+#
+# an example will be below for github private hosted files.
+
+import requests
+
+ConfigURL = "https://raw.githubusercontent.com/rimasoutcome/simplecb/refs/heads/main/Config.json"
+MMApiURL = "https://raw.githubusercontent.com/rimasoutcome/simplecb/refs/heads/main/MoveMethod.py"
+
+ShowConsole()
+Token = input("fetch.py > Access Token: ")
+
+URLHeaders = {
+    "Authorization": f"Bearer {Token}", 
+    "Accept": "application/vnd.github+json"
+}
+
+conf = requests.get(ConfigURL, headers=URLHeaders)
+if conf.status_code != 200:
+    error("fetch.py", f"Could not fetch config: {conf.status_code} - {conf.text}")
+
+mm = requests.get(MMApiURL, headers=URLHeaders)
+if mm.status_code != 200:
+    error("fetch.py", f"Could not fetch mmapi: {mm.status_code} - {mm.text}")
+
+config = conf.json()
+mmapi = mm.text
+
